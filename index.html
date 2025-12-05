@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
     <meta charset="UTF-8" />
-    <title>Поддержать проект</title>
+    <title>Support Reinhart Software</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Donate to support Reinhart Software via PayPal." />
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
@@ -33,6 +34,32 @@
             font-size: 14px;
             color: #cbd5f5;
             margin-bottom: 16px;
+        }
+        .presets {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+        .preset-btn {
+            flex: 1;
+            min-width: 70px;
+            border-radius: 999px;
+            border: 1px solid rgba(148,163,184,0.8);
+            background: #020617;
+            color: #e5e7eb;
+            padding: 6px 0;
+            font-size: 13px;
+            cursor: pointer;
+            transition: background 0.15s, border-color 0.15s, transform 0.06s;
+        }
+        .preset-btn:hover {
+            background: #111827;
+            border-color: #60a5fa;
+        }
+        .preset-btn.active {
+            background: #1d4ed8;
+            border-color: #93c5fd;
         }
         label {
             display: block;
@@ -79,56 +106,99 @@
             font-size: 11px;
             color: #9ca3af;
         }
+        footer {
+            margin-top: 16px;
+            font-size: 11px;
+            color: #6b7280;
+            text-align: center;
+        }
+        footer a {
+            color: #93c5fd;
+            text-decoration: none;
+        }
+        footer a:hover {
+            text-decoration: underline;
+        }
     </style>
 </head>
 <body>
 <div class="card">
-    <h1>Поддержать проект</h1>
-    <p>Если хочешь поддержать меня, можешь отправить любую сумму через PayPal 🙌</p>
+    <h1>Support Reinhart Software</h1>
+    <p>Your donation helps to maintain and improve our projects. Thank you for your support!</p>
 
-    <form action="https://www.paypal.com/donate" method="post" target="_blank"
-          onsubmit="syncAmountToHidden()">
-        <!-- твой PayPal -->
+    <div class="presets">
+        <button type="button" class="preset-btn active" data-amount="5">$5</button>
+        <button type="button" class="preset-btn" data-amount="10">$10</button>
+        <button type="button" class="preset-btn" data-amount="25">$25</button>
+        <button type="button" class="preset-btn" data-amount="50">$50</button>
+    </div>
+
+    <form action="https://www.paypal.com/donate" method="post" target="_blank" id="donate-form">
+        <!-- your PayPal account -->
         <input type="hidden" name="business" value="victorreinhart0@gmail.com">
-
-
-
-        <!-- валюта (измени при желании: USD, EUR и т.д.) -->
+        <!-- donation description -->
+        <input type="hidden" name="item_name" value="Donation to support Reinhart Software">
+        <!-- currency -->
         <input type="hidden" name="currency_code" value="USD">
-
-        <!-- сюда положим сумму из поля -->
+        <!-- amount will be synced from the input -->
         <input type="hidden" name="amount" id="paypal-amount-hidden" value="5">
 
-        <label for="amount-input">Сумма доната (в USD):</label>
+        <label for="amount-input">Custom amount (USD):</label>
         <div class="amount-wrap">
             <span>$</span>
-            <input id="amount-input"
-                   type="number"
-                   min="1"
-                   step="1"
-                   value="5"
-                   required />
+            <input id="amount-input" type="number" min="1" step="1" value="5" required />
         </div>
 
         <button type="submit" class="btn">
-            Отправить донат через PayPal
+            Donate with PayPal
         </button>
 
         <div class="note">
-            Оплата откроется на сайте PayPal в новой вкладке.
+            The donation page will open on PayPal in a new tab.  
+            Minimum amount is $1.
         </div>
     </form>
+
+    <footer>
+        Powered by <a href="https://www.paypal.com/" target="_blank" rel="noopener noreferrer">PayPal</a>.
+    </footer>
 </div>
 
 <script>
-    function syncAmountToHidden() {
-        const visible = document.getElementById('amount-input');
-        const hidden = document.getElementById('paypal-amount-hidden');
-        hidden.value = visible.value || '5';
+    const amountInput = document.getElementById('amount-input');
+    const hiddenAmount = document.getElementById('paypal-amount-hidden');
+    const presetButtons = document.querySelectorAll('.preset-btn');
+    const form = document.getElementById('donate-form');
+
+    function setAmount(value) {
+        amountInput.value = value;
+        hiddenAmount.value = value;
     }
+
+    presetButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            presetButtons.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            setAmount(btn.dataset.amount);
+        });
+    });
+
+    amountInput.addEventListener('input', () => {
+        presetButtons.forEach(b => b.classList.remove('active'));
+        if (amountInput.value && Number(amountInput.value) >= 1) {
+            hiddenAmount.value = amountInput.value;
+        }
+    });
+
+    form.addEventListener('submit', (e) => {
+        const value = Number(amountInput.value);
+        if (!value || value < 1) {
+            e.preventDefault();
+            alert('Please enter an amount of at least $1.');
+        } else {
+            hiddenAmount.value = value.toString();
+        }
+    });
 </script>
 </body>
 </html>
-<!-- refresh GitHub Pages -->
-
-
